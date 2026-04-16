@@ -1,8 +1,8 @@
-# 🚀 PythonProject4 – Machine Learning & Deep Learning Lab
+# 🚀 NEURALNETWORKS – Machine Learning & Deep Learning Lab
 
 ## 🧠 Overview
 
-**PythonProject4** is a comprehensive collection of machine learning and deep learning implementations built using Python.
+**NEURAL NEYTWORK** is a comprehensive collection of machine learning and deep learning implementations built using Python.
 This repository showcases practical implementations of various concepts including:
 
 * Artificial Neural Networks (ANN)
