@@ -1,0 +1,177 @@
+import streamlit as st
+import numpy as np
+import matplotlib.pyplot as plt
+
+# -------------------------------
+# Activation Functions
+# -------------------------------
+
+def sigmoid(x):
+    return 1 / (1 + np.exp(-x))
+
+def sigmoid_derivative(x):
+    return x * (1 - x)
+
+# -------------------------------
+# Streamlit UI
+# -------------------------------
+
+st.set_page_config(page_title="Neural Network Visualizer", layout="wide")
+
+st.title("🧠 Neural Network Backpropagation Visualizer")
+st.write("Interactive simulation of a simple neural network with backpropagation.")
+
+st.sidebar.header("Input Parameters")
+
+# User Inputs
+x1 = st.sidebar.slider("Input x1", 0.0, 1.0, 0.5)
+x2 = st.sidebar.slider("Input x2", 0.0, 1.0, 0.8)
+
+target = st.sidebar.slider("Target Output", 0.0, 1.0, 1.0)
+
+learning_rate = st.sidebar.slider("Learning Rate", 0.01, 1.0, 0.1)
+
+epochs = st.sidebar.slider("Epochs", 1, 100, 20)
+
+# -------------------------------
+# Initialize Weights
+# -------------------------------
+
+np.random.seed(42)
+
+w1 = np.random.rand()
+w2 = np.random.rand()
+w3 = np.random.rand()
+w4 = np.random.rand()
+w5 = np.random.rand()
+w6 = np.random.rand()
+
+b1 = np.random.rand()
+b2 = np.random.rand()
+b3 = np.random.rand()
+
+# -------------------------------
+# Training
+# -------------------------------
+
+errors = []
+
+st.subheader("📊 Training Process")
+
+for epoch in range(epochs):
+
+    # -------------------------------
+    # Forward Propagation
+    # -------------------------------
+
+    # Hidden Layer
+    net_h1 = x1 * w1 + x2 * w2 + b1
+    h1 = sigmoid(net_h1)
+
+    net_h2 = x1 * w3 + x2 * w4 + b2
+    h2 = sigmoid(net_h2)
+
+    # Output Layer
+    net_o = h1 * w5 + h2 * w6 + b3
+    output = sigmoid(net_o)
+
+    # -------------------------------
+    # Error Calculation
+    # -------------------------------
+
+    error = target - output
+    errors.append(abs(error))
+
+    # -------------------------------
+    # Backpropagation
+    # -------------------------------
+
+    delta_output = error * sigmoid_derivative(output)
+
+    delta_h1 = sigmoid_derivative(h1) * delta_output * w5
+    delta_h2 = sigmoid_derivative(h2) * delta_output * w6
+
+    # Update Output Weights
+    w5 += learning_rate * delta_output * h1
+    w6 += learning_rate * delta_output * h2
+    b3 += learning_rate * delta_output
+
+    # Update Hidden Weights
+    w1 += learning_rate * delta_h1 * x1
+    w2 += learning_rate * delta_h1 * x2
+    b1 += learning_rate * delta_h1
+
+    w3 += learning_rate * delta_h2 * x1
+    w4 += learning_rate * delta_h2 * x2
+    b2 += learning_rate * delta_h2
+
+# -------------------------------
+# Display Results
+# -------------------------------
+
+col1, col2 = st.columns(2)
+
+with col1:
+
+    st.subheader("⚡ Forward Propagation")
+
+    st.write(f"Hidden Neuron h1 Output: `{h1:.4f}`")
+    st.write(f"Hidden Neuron h2 Output: `{h2:.4f}`")
+    st.write(f"Final Output: `{output:.4f}`")
+
+with col2:
+
+    st.subheader("🔄 Backpropagation")
+
+    st.write(f"Error: `{error:.4f}`")
+    st.write(f"Delta Output: `{delta_output:.4f}`")
+    st.write(f"Delta h1: `{delta_h1:.4f}`")
+    st.write(f"Delta h2: `{delta_h2:.4f}`")
+
+# -------------------------------
+# Show Updated Weights
+# -------------------------------
+
+st.subheader("🧬 Updated Weights")
+
+weights_data = {
+    "Weight": ["w1", "w2", "w3", "w4", "w5", "w6"],
+    "Value": [w1, w2, w3, w4, w5, w6]
+}
+
+st.table(weights_data)
+
+# -------------------------------
+# Error Graph
+# -------------------------------
+
+st.subheader("📉 Error Reduction Graph")
+
+fig, ax = plt.subplots(figsize=(8, 4))
+
+ax.plot(range(1, epochs + 1), errors, marker='o')
+
+ax.set_xlabel("Epoch")
+ax.set_ylabel("Error")
+ax.set_title("Training Error Reduction")
+
+st.pyplot(fig)
+
+# -------------------------------
+# Neural Network Diagram
+# -------------------------------
+
+st.subheader("🧠 Neural Network Architecture")
+
+st.markdown("""
+```text
+        Input Layer
+       x1       x2
+        \\      /
+         \\    /
+      Hidden Layer
+       h1      h2
+          \\  /
+           \\/
+       Output Layer
+             y""")
